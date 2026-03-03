@@ -20,13 +20,21 @@ fn main() -> Result<()> {
             file.read_exact(&mut header)?;
 
             // The page size is stored at the 16th byte offset, using 2 bytes in big-endian order
-            #[allow(unused_variables)]
             let page_size = u16::from_be_bytes([header[16], header[17]]);
 
+            // read page header
+            let mut page_header = [0; 8];
+            file.read_exact(&mut page_header)?;
+
+            let number_tables = u16::from_be_bytes([page_header[4], page_header[5]]);
+
+            // println!("header :{:?}", header);
+            // println!("page header: {:?}", schema_number_of_cells);
             // You can use print statements as follows for debugging, they'll be visible when running tests.
             // eprintln!("Logs from your program will appear here!");
 
             println!("database page size: {}", page_size);
+            println!("number of tables: {}", number_tables);
         }
         _ => bail!("Missing or invalid command passed: {}", command),
     }
